@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>لُعْبَةُ التَّرْتِيبِ وَالمَوْقِع</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg:      #FEF9F0;
+  --font:    'Tajawal', sans-serif;
+  --navy:    #12125A;
+  --r:       22px;
+  --shadow:  0 8px 32px rgba(0,0,0,0.13);
+}
+
+html, body { min-height: 100%; }
+
+body {
+  font-family: var(--font);
+  min-height: 100vh;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 8%  12%, rgba(255,107,107,.15) 0%, transparent 42%),
+    radial-gradient(ellipse at 92%  8%, rgba(77,150,255,.14)  0%, transparent 40%),
+    radial-gradient(ellipse at 50% 92%, rgba(106,230,120,.13) 0%, transparent 50%),
+    radial-gradient(ellipse at 88% 68%, rgba(255,213,77,.14)  0%, transparent 42%),
+    radial-gradient(ellipse at 15% 72%, rgba(200,130,255,.12) 0%, transparent 42%);
+  display: flex; flex-direction: column; align-items: center;
+  overflow-x: hidden;
+}
+
+/* ── FLOATING DECO ── */
+.deco { position: fixed; pointer-events: none; z-index: 0; user-select: none;
+  animation: floatDeco 7s ease-in-out infinite alternate; opacity: .18;
+  font-size: clamp(1.1rem,3.5vw,1.8rem); }
+@keyframes floatDeco {
+  from { transform: translateY(0) rotate(-8deg); }
+  to   { transform: translateY(-20px) rotate(14deg); }
+}
+
+/* ════════════════════════════════════════
+   HEADER
+════════════════════════════════════════ */
+.header {
+  width: 100%; z-index: 10; position: relative;
+  background: linear-gradient(110deg, #FF5E78 0%, #FF9F40 38%, #4FD1C5 100%);
+  padding: clamp(9px,2.5vw,17px) 18px clamp(7px,2vw,13px);
+  text-align: center;
+  box-shadow: 0 6px 28px rgba(0,0,0,.17);
+  border-bottom: 5px solid rgba(255,255,255,.55);
+}
+.hdr-decos { font-size: clamp(.95rem,3vw,1.3rem); letter-spacing: 7px; margin-bottom: 2px; }
+.header h1 {
+  font-size: clamp(1.4rem,5.5vw,2.4rem); font-weight: 900; color: #fff;
+  text-shadow: 1px 3px 12px rgba(0,0,0,.22); line-height: 1.2;
+}
+.header .sub { font-size: clamp(.7rem,2.1vw,.9rem); color: rgba(255,255,255,.93); font-weight: 700; margin-top: 3px; }
+
+/* ════════════════════════════════════════
+   LEVEL NAVIGATION
+════════════════════════════════════════ */
+.lvl-nav {
+  display: flex; flex-direction: row-reverse; justify-content: center;
+  gap: clamp(4px,1.4vw,9px); flex-wrap: wrap;
+  padding: clamp(7px,2vw,13px) 12px; width: 100%; z-index: 10; position: relative;
+}
+.lvl-pip {
+  width: clamp(36px,9.5vw,50px); height: clamp(36px,9.5vw,50px);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(.75rem,2.2vw,.95rem); font-weight: 900; color: #fff;
+  border: 3px solid rgba(255,255,255,.7);
+  box-shadow: 0 3px 12px rgba(0,0,0,.14); cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.lvl-pip:hover:not(.lp-lock) { transform: scale(1.14) translateY(-2px); }
+.lp-lock   { background: #C8C8C8 !important; cursor: not-allowed; opacity: .6; }
+.lp-done   { background: linear-gradient(135deg,#6BCB77,#2d8a3e); }
+.lp-active { background: linear-gradient(135deg,#FF5E78,#FF9F40); transform: scale(1.2) !important;
+             box-shadow: 0 5px 20px rgba(255,94,120,.5) !important; }
+.lp-open   { background: linear-gradient(135deg,#4FD1C5,#4D96FF); }
+
+/* ════════════════════════════════════════
+   MAIN CARD
+════════════════════════════════════════ */
+.card {
+  width: min(98vw,680px); background: #fff; border-radius: 28px;
+  box-shadow: var(--shadow); padding: clamp(14px,4vw,28px);
+  border: 4px solid rgba(255,255,255,.9); margin-bottom: 14px;
+  position: relative; z-index: 10;
+}
+
+/* ════════════════════════════════════════
+   INTRO SCREEN
+════════════════════════════════════════ */
+.intro { display: flex; flex-direction: column; align-items: center; gap: 17px; text-align: center; }
+.intro-icon { font-size: clamp(3.5rem,12vw,5.5rem); animation: popIn .7s cubic-bezier(.34,1.56,.64,1); }
+@keyframes popIn { from{transform:scale(0) rotate(-22deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+.intro h2 { font-size: clamp(1.2rem,4.5vw,1.7rem); font-weight: 900; color: var(--navy); }
+.intro-box {
+  background: linear-gradient(135deg,#EEF4FF,#FFF0F5);
+  border-radius: 20px; padding: clamp(13px,3.5vw,22px); width: 100%;
+  text-align: right; border: 2px solid rgba(255,255,255,.8);
+}
+.intro-box p { font-size: clamp(.87rem,2.7vw,1.07rem); font-weight: 700; color: var(--navy); line-height: 2; }
+.intro-box .tip { color: #FF5E78; margin-top: 4px; }
+.play-btn {
+  background: linear-gradient(135deg,#FF5E78,#FF9F40); color: #fff; border: none;
+  border-radius: 40px; padding: clamp(12px,3.5vw,18px) clamp(34px,9vw,64px);
+  font-size: clamp(1rem,3.8vw,1.3rem); font-weight: 900; font-family: var(--font);
+  cursor: pointer; box-shadow: 0 6px 22px rgba(255,94,120,.42);
+  transition: transform .15s, box-shadow .15s;
+}
+.play-btn:hover  { transform: translateY(-3px) scale(1.05); }
+.play-btn:active { transform: scale(.96); }
+
+/* ════════════════════════════════════════
+   GAME META
+════════════════════════════════════════ */
+.meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; flex-wrap: wrap; gap: 6px; }
+.badge { border-radius: 22px; padding: 5px 15px; font-weight: 900; font-size: clamp(.78rem,2.2vw,.97rem); color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.13); }
+.b-lvl   { background: linear-gradient(135deg,#FF5E78,#FF9F40); }
+.b-score { background: linear-gradient(135deg,#4FD1C5,#4D96FF); }
+.prog-wrap { background: #E8E8E8; border-radius: 30px; height: 11px; overflow: hidden; margin-bottom: 14px; }
+.prog      { height: 100%; border-radius: 30px; background: linear-gradient(90deg,#6BCB77,#FFD54F,#FF5E78); transition: width .5s ease; }
+
+/* ════════════════════════════════════════
+   INSTRUCTION BOX
+════════════════════════════════════════ */
+.instr-box {
+  display: flex; flex-direction: row-reverse; align-items: center; gap: 11px;
+  background: linear-gradient(135deg,#EEF4FF,#FFF0F5);
+  border-radius: 18px; padding: clamp(10px,3vw,16px);
+  margin-bottom: 16px; border: 2px solid rgba(255,255,255,.8);
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.05);
+}
+.aud-btn {
+  flex-shrink: 0;
+  width: clamp(48px,13vw,64px); height: clamp(48px,13vw,64px);
+  border-radius: 50%; border: none; cursor: pointer;
+  background: linear-gradient(135deg,#FF5E78,#C77DFF);
+  font-size: clamp(1.3rem,4.5vw,1.8rem); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(255,94,120,.45);
+  transition: transform .15s, box-shadow .15s;
+}
+.aud-btn:hover  { transform: scale(1.1); }
+.aud-btn:active { transform: scale(.9); }
+.aud-btn.ringing { animation: glow .55s ease-in-out infinite alternate; }
+@keyframes glow {
+  from { box-shadow: 0 4px 16px rgba(255,94,120,.45); }
+  to   { box-shadow: 0 4px 32px rgba(255,94,120,.85), 0 0 0 9px rgba(255,94,120,.15); }
+}
+.instr-txt {
+  flex: 1; font-size: clamp(.98rem,3.5vw,1.28rem); font-weight: 700;
+  color: var(--navy); text-align: right; line-height: 1.55; direction: rtl;
+}
+
+/* ════════════════════════════════════════
+   SHAPE ROW
+
+   RTL POSITION LOGIC:
+   items array: index 0 = RIGHTMOST = الأَوَّل
+   We use flex-direction: ROW (LTR) but render items from right to left
+   by appending them to a container set to display:flex; direction:rtl
+   OR we use flex-direction:row and the first child is rightmost
+   because the container has dir="rtl" via CSS direction:rtl.
+
+   IMPLEMENTATION:
+   - Container has direction: rtl; display: flex; flex-direction: row;
+   - First child (index 0) appears on the FAR RIGHT ✓
+   - position label "الأَوَّل" appears under index 0 (rightmost) ✓
+════════════════════════════════════════ */
+.row-hint { font-size: clamp(.72rem,2vw,.86rem); color: #AAA; font-weight: 700; text-align: center; margin-bottom: 8px; }
+
+.shapes-row {
+  display: flex;
+  flex-direction: row;      /* normal order */
+  direction: rtl;           /* RTL = first child on RIGHT ✓ */
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(5px,2vw,13px);
+  flex-wrap: wrap;
+  padding-bottom: 26px;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.shape-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pos-lbl    { font-size: clamp(.58rem,1.7vw,.72rem); font-weight: 900; color: #CCC; white-space: nowrap; }
+
+.shape-btn {
+  width: clamp(54px,15vw,82px); height: clamp(54px,15vw,82px);
+  border-radius: 18px; border: 3px solid #E5E5E5; background: #fff;
+  font-size: clamp(1.6rem,5.5vw,2.5rem); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.1); position: relative;
+  transition: transform .16s, box-shadow .16s, border-color .16s, background .16s;
+  user-select: none; line-height: 1;
+}
+.shape-btn:hover:not(:disabled) { transform: translateY(-4px) scale(1.1); box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+.shape-btn:active:not(:disabled) { transform: scale(.92); }
+
+/* Reference highlight for before/after */
+.shape-btn.ref-shape { border-color: #FF5E78 !important; border-width: 4px; box-shadow: 0 0 0 4px rgba(255,94,120,.25); }
+.ref-tag { position: absolute; bottom: -19px; left: 50%; transform: translateX(-50%);
+  font-size: .6rem; color: #FF5E78; font-weight: 900; white-space: nowrap; }
+
+/* Correct / Wrong */
+.s-correct {
+  background: linear-gradient(135deg,#D4EDDA,#A8E6B0) !important; border-color: #2E7D32 !important; border-width: 4px;
+  transform: scale(1.18) translateY(-5px) !important;
+  box-shadow: 0 0 0 5px rgba(46,125,50,.28), 0 10px 26px rgba(0,0,0,.14) !important;
+  animation: sBounce .44s ease;
+}
+.s-wrong {
+  background: linear-gradient(135deg,#FFECEC,#FFB8B8) !important; border-color: #CC2200 !important; border-width: 4px;
+  animation: sShake .44s ease;
+}
+@keyframes sBounce { 0%{transform:scale(1)} 55%{transform:scale(1.26) translateY(-7px)} 100%{transform:scale(1.18) translateY(-5px)} }
+@keyframes sShake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-9px)} 75%{transform:translateX(9px)} }
+
+/* ════════════════════════════════════════
+   FEEDBACK
+════════════════════════════════════════ */
+.feedback {
+  min-height: 52px; border-radius: 16px; display: flex; align-items: center;
+  justify-content: center; font-size: clamp(1.05rem,3.8vw,1.35rem); font-weight: 900;
+  padding: 10px 18px; margin-bottom: 13px; text-align: center;
+  transition: all .3s; border: 2px solid transparent;
+}
+.fb-idle    { background: transparent; color: transparent; }
+.fb-correct { background: linear-gradient(135deg,#E8F5E9,#C8E6C9); color: #1B5E20; border-color: #A5D6A7; }
+.fb-wrong   { background: linear-gradient(135deg,#FFEBEE,#FFCDD2); color: #B71C1C; border-color: #EF9A9A; }
+
+/* ════════════════════════════════════════
+   NEXT BUTTON
+════════════════════════════════════════ */
+.nxt-btn {
+  width: 100%; padding: clamp(11px,3.2vw,17px); border: none; border-radius: 22px;
+  background: linear-gradient(135deg,#4FD1C5,#4D96FF);
+  color: #fff; font-family: var(--font); font-size: clamp(1rem,3.5vw,1.22rem); font-weight: 900;
+  cursor: pointer; box-shadow: 0 5px 18px rgba(79,209,197,.42);
+  transition: transform .15s, box-shadow .15s;
+}
+.nxt-btn:hover:not(:disabled)  { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,209,197,.5); }
+.nxt-btn:active:not(:disabled) { transform: translateY(0); }
+.nxt-btn:disabled { opacity: .38; cursor: not-allowed; }
+
+/* ════════════════════════════════════════
+   LEVEL COMPLETE
+════════════════════════════════════════ */
+.lc { display: none; flex-direction: column; align-items: center; gap: 15px; text-align: center; padding: 10px 0; }
+.lc.show { display: flex; }
+.lc-trophy { font-size: clamp(3rem,12vw,5.5rem); animation: popIn .65s cubic-bezier(.34,1.56,.64,1); }
+.lc-title  { font-size: clamp(1.25rem,5vw,1.8rem); font-weight: 900; color: #FF5E78; }
+.lc-stars  { font-size: clamp(1.6rem,5vw,2.2rem); letter-spacing: 5px; }
+.lc-score  { font-size: clamp(.88rem,2.8vw,1.08rem); font-weight: 700; color: #555; }
+.lc-btn {
+  background: linear-gradient(135deg,#FF5E78,#FF9F40); color: #fff; border: none;
+  border-radius: 40px; padding: clamp(12px,3.5vw,17px) clamp(28px,8vw,56px);
+  font-size: clamp(.98rem,3.5vw,1.18rem); font-weight: 900; font-family: var(--font);
+  cursor: pointer; box-shadow: 0 5px 18px rgba(255,94,120,.42); transition: transform .15s;
+}
+.lc-btn:hover  { transform: translateY(-2px) scale(1.04); }
+.lc-btn:active { transform: scale(.96); }
+
+/* ════════════════════════════════════════
+   GAME OVER
+════════════════════════════════════════ */
+.gameover { display: none; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.gameover.show { display: flex; }
+
+/* ════════════════════════════════════════
+   CONFETTI
+════════════════════════════════════════ */
+.cf-host { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden; }
+.cf { position: absolute; border-radius: 3px; animation: cfFall linear forwards; }
+@keyframes cfFall { 0%{transform:translateY(-10px) rotate(0);opacity:1} 85%{opacity:1} 100%{transform:translateY(105vh) rotate(800deg);opacity:0} }
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+.footer { padding: 10px 16px 20px; font-size: clamp(.72rem,2vw,.88rem); color: #9575CD; font-weight: 700; text-align: center; position: relative; z-index: 10; }
+
+@media (max-width:360px) {
+  .shape-btn { width: 48px; height: 48px; font-size: 1.4rem; }
+  .shapes-row { gap: 5px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Decorations -->
+<span class="deco" style="top:4%;right:2%;animation-delay:0s">⭐</span>
+<span class="deco" style="top:13%;left:3%;animation-delay:1.2s">🌟</span>
+<span class="deco" style="top:40%;right:1%;animation-delay:2.4s">✨</span>
+<span class="deco" style="top:62%;left:2%;animation-delay:.7s">🎉</span>
+<span class="deco" style="top:82%;right:3%;animation-delay:1.9s">⭐</span>
+<span class="deco" style="top:93%;left:4%;animation-delay:3.1s">🌟</span>
+
+<div class="cf-host" id="cfHost"></div>
+
+<!-- ═══════ HEADER ═══════ -->
+<div class="header">
+  <div class="hdr-decos">🌟 ⭐ 🌟 ⭐ 🌟</div>
+  <h1>لُعْبَةُ التَّرْتِيبِ وَالمَوْقِع</h1>
+  <div class="sub">الأَوَّل وَالثَّانِي وَقَبْل وَبَعْد — التَّرْتِيبُ مِنَ الجِهَةِ اليُمْنَى</div>
+</div>
+
+<!-- ═══════ LEVEL NAV ═══════ -->
+<div class="lvl-nav" id="lvlNav"></div>
+
+<!-- ═══════ MAIN CARD ═══════ -->
+<div class="card" id="mainCard">
+
+  <!-- INTRO -->
+  <div class="intro" id="introScreen">
+    <div class="intro-icon">🏆</div>
+    <h2>أَهْلًا بِكَ فِي لُعْبَةِ التَّرْتِيب!</h2>
+    <div class="intro-box">
+      <p>👀 اِنْظُرْ إِلَى الأَشْكَالِ عَلَى الشَّاشَةِ.</p>
+      <p>🔊 اِسْتَمِعْ إِلَى التَّعْلِيمَاتِ جَيِّدًا.</p>
+      <p>👆 ثُمَّ اِضْغَطْ عَلَى الشَّكْلِ الصَّحِيحِ.</p>
+      <p class="tip">⭐ تَذَكَّرْ: التَّرْتِيبُ يُحْسَبُ مِنَ الجِهَةِ اليُمْنَى!</p>
+      <p>🚀 هَيَّا نَلْعَبْ!</p>
+    </div>
+    <button class="play-btn" onclick="startGame()">ابْدَأِ اللُّعْبَة 🚀</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen" style="display:none">
+    <div class="meta">
+      <div class="badge b-lvl"   id="lvlBadge">المَرْحَلَة ١</div>
+      <div class="badge b-score">⭐ <span id="scoreNum">0</span></div>
+    </div>
+    <div class="prog-wrap"><div class="prog" id="progBar" style="width:0%"></div></div>
+
+    <div id="qArea">
+      <div class="instr-box">
+        <button class="aud-btn" id="audBtn" onclick="playInstr()">🔊</button>
+        <div class="instr-txt" id="instrTxt">…</div>
+      </div>
+
+      <div class="row-hint">الأَوَّل عَلَى اليَمِين ◄</div>
+      <div class="shapes-row" id="shapesRow"></div>
+
+      <div class="feedback fb-idle" id="feedbackEl"></div>
+      <button class="nxt-btn" id="nxtBtn" onclick="nextQ()" disabled>السُّؤَالُ التَّالِي ◀</button>
+    </div>
+
+    <!-- Level complete -->
+    <div class="lc" id="lcScreen">
+      <div class="lc-trophy">🏆</div>
+      <div class="lc-title" id="lcTitle"></div>
+      <div class="lc-stars" id="lcStars"></div>
+      <div class="lc-score" id="lcScore"></div>
+      <button class="lc-btn" id="lcBtn">المَرْحَلَةُ التَّالِيَة 🚀</button>
+    </div>
+
+    <!-- Game over -->
+    <div class="gameover" id="goScreen">
+      <div style="font-size:clamp(3.5rem,13vw,6rem)">🎊</div>
+      <div style="font-size:clamp(1.4rem,5vw,2rem);font-weight:900;color:#FF5E78">أَنْهَيْتَ جَمِيعَ المَرَاحِل!</div>
+      <div id="goStars" style="font-size:2rem;letter-spacing:5px"></div>
+      <div id="goScore" style="font-size:clamp(.92rem,3vw,1.1rem);font-weight:700;color:#444"></div>
+      <button class="lc-btn" onclick="restartAll()">اِلْعَبْ مِنَ البِدَاية 🔄</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">إِعْدَاد: آيَة أَبُو رَبِيع ✨</div>
+
+<script>
+'use strict';
+
+/*
+╔══════════════════════════════════════════════════════════════════╗
+║  RTL POSITION CONTRACT                                           ║
+║                                                                  ║
+║  items[] array:  index 0  = FAR RIGHT  = الأَوَّل               ║
+║                  index 1  = second from right = الثَّانِي        ║
+║                  index n-1 = FAR LEFT                           ║
+║                                                                  ║
+║  The shapes-row container uses:                                  ║
+║    direction: rtl;  flex-direction: row;                         ║
+║  → first child (index 0) is rendered on the RIGHT ✓             ║
+║                                                                  ║
+║  "قَبْل" = item immediately to the RIGHT  = lower index          ║
+║  "بَعْد" = item immediately to the LEFT   = higher index         ║
+╚══════════════════════════════════════════════════════════════════╝
+*/
+
+/* ═══════════════════════════════════════════
+   VOCABULARY
+═══════════════════════════════════════════ */
+const ORD_M = ['','الأَوَّل','الثَّانِي','الثَّالِث','الرَّابِع','الخَامِس','السَّادِس'];
+const ORD_F = ['','الأُولَى','الثَّانِيَة','الثَّالِثَة','الرَّابِعَة','الخَامِسَة','السَّادِسَة'];
+const POS_LABELS = ['الأَوَّل','الثَّانِي','الثَّالِث','الرَّابِع','الخَامِس','السَّادِس'];
+
+const SHAPES = {
+  circle:   { ar:'الدَّائِرَة',  arPlural:'الدَّوَائِر',  g:'f' },
+  square:   { ar:'المُرَبَّع',   arPlural:'المُرَبَّعَات', g:'m' },
+  star:     { ar:'النَّجْمَة',   arPlural:'النُّجُوم',     g:'f' },
+  heart:    { ar:'القَلْب',     arPlural:'الْقُلُوب',    g:'m' },
+  diamond:  { ar:'المُعَيَّن',  arPlural:'المُعَيَّنَات', g:'m' },
+  triangle: { ar:'المُثَلَّث',  arPlural:'المُثَلَّثَات', g:'m' },
+};
+const SHAPE_EMOJIS = {
+  circle:'⬤', square:'■', star:'★', heart:'♥', diamond:'◆', triangle:'▲',
+};
+const COLORS = {
+  blue:   { ar_f:'الزَّرْقَاء',      ar_m:'الأَزْرَق',     hex:'#4D96FF' },
+  red:    { ar_f:'الحَمْرَاء',       ar_m:'الأَحْمَر',     hex:'#FF5E78' },
+  yellow: { ar_f:'الصَّفْرَاء',      ar_m:'الأَصْفَر',    hex:'#FFD54F' },
+  green:  { ar_f:'الخَضْرَاء',       ar_m:'الأَخْضَر',    hex:'#6BCB77' },
+  purple: { ar_f:'البَنَفْسَجِيَّة',  ar_m:'البَنَفْسَجِي', hex:'#C77DFF' },
+  orange: { ar_f:'البُرْتُقَالِيَّة', ar_m:'البُرْتُقَالِي',hex:'#FF9F40' },
+};
+const ALL_COLORS = Object.keys(COLORS);
+const ALL_SHAPES = Object.keys(SHAPES);
+
+function colorAr(ck, g) { return g==='f' ? COLORS[ck].ar_f : COLORS[ck].ar_m; }
+function ordAr  (n,  g) { return g==='f' ? ORD_F[n]        : ORD_M[n]; }
+
+/* ═══════════════════════════════════════════
+   LEVEL DEFINITIONS
+═══════════════════════════════════════════ */
+const LEVEL_DEFS = [
+  { id:1, name:'المَرْحَلَة الأُولَى',   qN:5, maxOrd:2, colorF:false, ba:false, nItems:4, mix:false },
+  { id:2, name:'المَرْحَلَة الثَّانِيَة', qN:5, maxOrd:3, colorF:false, ba:false, nItems:5, mix:false },
+  { id:3, name:'المَرْحَلَة الثَّالِثَة', qN:6, maxOrd:4, colorF:false, ba:false, nItems:5, mix:true  },
+  { id:4, name:'المَرْحَلَة الرَّابِعَة', qN:6, maxOrd:4, colorF:true,  ba:false, nItems:6, mix:true  },
+  { id:5, name:'المَرْحَلَة الخَامِسَة', qN:6, maxOrd:4, colorF:false, ba:true,  nItems:5, mix:true  },
+  { id:6, name:'المَرْحَلَة السَّادِسَة', qN:6, maxOrd:5, colorF:true,  ba:true,  nItems:6, mix:true  },
+];
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let lvIdx       = 0;  // current level (0-based)
+let unlocked    = 0;  // highest unlocked level index
+let qIdx        = 0;
+let score       = 0;
+let totalAns    = 0;
+let answered    = false;
+let currentQ    = null;
+
+const rand    = a   => a[Math.floor(Math.random()*a.length)];
+const randInt = (a,b)=> Math.floor(Math.random()*(b-a+1))+a;
+const shuffle = a   => [...a].sort(()=>Math.random()-.5);
+
+/* ═══════════════════════════════════════════
+   QUESTION GENERATOR
+═══════════════════════════════════════════ */
+function genQ(lv) {
+  const useBA    = lv.ba    && Math.random() < 0.42;
+  const useColor = lv.colorF && Math.random() < 0.52;
+  const items    = buildItems(lv);
+
+  if (useBA)    return makeBA(items, lv, useColor);
+  if (useColor) return makeColorOrd(items, lv);
+  return makeSimple(items, lv);
+}
+
+function buildItems(lv) {
+  const colors = shuffle(ALL_COLORS);
+  const shapes = lv.mix ? shuffle(ALL_SHAPES) : [rand(ALL_SHAPES)];
+  return Array.from({length: lv.nItems}, (_,i) => ({
+    shape: shapes[i % shapes.length],
+    color: colors[i % colors.length],
+  }));
+  /* items[0] = RIGHTMOST (الأَوَّل) */
+}
+
+/* Simple ordinal — counts from RIGHT (index 0) */
+function makeSimple(items, lv) {
+  const ord   = randInt(1, Math.min(lv.maxOrd, items.length));
+  const idx   = ord - 1;  // 0-based, index 0 = rightmost = الأَوَّل
+  const sh    = SHAPES[items[idx].shape];
+  const o     = ordAr(ord, sh.g);
+  let instr;
+  if (lv.mix) {
+    // Count among same-shape from right
+    const sameIdxs = items.map((x,i)=>x.shape===items[idx].shape?i:-1).filter(x=>x>=0);
+    const posAmong = sameIdxs.indexOf(idx)+1;
+    const o2 = ordAr(posAmong, sh.g);
+    const correctIdx = sameIdxs[posAmong-1];
+    instr = `اِضْغَطْ عَلَى ${sh.ar} ${o2}`;
+    return { items, instr, correctIndex: correctIdx, refIndex: null };
+  }
+  instr = `اِضْغَطْ عَلَى الشَّكْلِ ${o}`;
+  return { items, instr, correctIndex: idx, refIndex: null };
+}
+
+/* Color-filtered ordinal */
+function makeColorOrd(items, lv) {
+  let tColor = rand(ALL_COLORS);
+  // Ensure ≥2 items of that color for interesting questions
+  items.filter((_,i)=>i<2).forEach(x => x.color = tColor);
+  if(Math.random()<.4 && items.length>3) items[3].color = tColor;
+
+  const colorIdxs = items.map((x,i)=>x.color===tColor?i:-1).filter(x=>x>=0);
+  const maxO      = Math.min(lv.maxOrd, colorIdxs.length);
+  const ord       = randInt(1, maxO);
+  const idx       = colorIdxs[ord-1];
+  const sh        = SHAPES[items[idx].shape];
+  const col       = colorAr(tColor, sh.g);
+  const o         = ordAr(ord, sh.g);
+  const instr     = `اِضْغَطْ عَلَى ${sh.ar} ${col} ${o}`;
+  return { items, instr, correctIndex: idx, refIndex: null, filterColor: tColor };
+}
+
+/* Before / After
+   RTL rule:
+   "قَبْل"  (before) = item to the RIGHT  = lower index (closer to index 0)
+   "بَعْد"  (after)  = item to the LEFT   = higher index
+*/
+function makeBA(items, lv, useColor) {
+  // refIdx must not be at edges so there's always a valid answer
+  const refIdx   = randInt(1, items.length-2);
+  const dir      = Math.random() < 0.5 ? 'before' : 'after';
+  /* before → RIGHT → lower index = refIdx-1
+     after  → LEFT  → higher index = refIdx+1 */
+  const corrIdx  = dir === 'before' ? refIdx-1 : refIdx+1;
+  const refItem  = items[refIdx];
+  const sh       = SHAPES[refItem.shape];
+  const dirWord  = dir === 'before' ? 'قَبْلَ' : 'بَعْدَ';
+  const refDesc  = useColor
+    ? `${sh.ar} ${colorAr(refItem.color, sh.g)}`
+    : sh.ar;
+  const instr    = `اِخْتَرِ الشَّكْلَ الَّذِي ${dirWord} ${refDesc}`;
+  return { items, instr, correctIndex: corrIdx, refIndex: refIdx };
+}
+
+/* ═══════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════ */
+function renderQ(q) {
+  currentQ = q;
+  answered = false;
+
+  document.getElementById('instrTxt').textContent = q.instr;
+
+  const fb = document.getElementById('feedbackEl');
+  fb.className = 'feedback fb-idle'; fb.textContent = '';
+  document.getElementById('nxtBtn').disabled = true;
+
+  /* progress */
+  const lv  = LEVEL_DEFS[lvIdx];
+  document.getElementById('progBar').style.width = (qIdx / lv.qN * 100) + '%';
+
+  /* build shapes row
+     items[0] = RIGHTMOST because container has direction:rtl
+     So we append children in order 0,1,2,... and they appear RIGHT→LEFT ✓ */
+  const row = document.getElementById('shapesRow');
+  row.innerHTML = '';
+  row.style.paddingBottom = q.refIndex !== null ? '28px' : '24px';
+
+  q.items.forEach((item, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'shape-wrap';
+
+    const btn = document.createElement('button');
+    btn.className = 'shape-btn';
+    btn.textContent = SHAPE_EMOJIS[item.shape];
+    btn.style.color = COLORS[item.color].hex;
+    btn.style.fontSize = 'clamp(1.6rem,5.5vw,2.5rem)';
+    btn.dataset.idx = i;
+
+    /* Reference shape for before/after */
+    if (q.refIndex === i) {
+      btn.classList.add('ref-shape');
+      const tag = document.createElement('div');
+      tag.className = 'ref-tag';
+      tag.textContent = SHAPES[item.shape].ar;
+      btn.appendChild(tag);
+    }
+
+    btn.addEventListener('click', () => onShapeClick(i));
+
+    /* Position label (Arabic: الأَوَّل under rightmost = index 0) */
+    const lbl = document.createElement('div');
+    lbl.className = 'pos-lbl';
+    lbl.textContent = POS_LABELS[i] || '';
+
+    wrap.appendChild(btn);
+    wrap.appendChild(lbl);
+    row.appendChild(wrap);
+  });
+
+  /* Auto-speak */
+  setTimeout(playInstr, 600);
+}
+
+/* ═══════════════════════════════════════════
+   CLICK HANDLER
+═══════════════════════════════════════════ */
+const CORRECT_MSGS = ['أَحْسَنْتَ! ⭐','مُمْتَاز! 🌟','رَائِع! 🎉','عَظِيم! ✨','بَرَاوُو! 🏆','صَحِيح! ⭐'];
+const WRONG_MSGS   = ['حَاوِلْ مَرَّةً أُخْرَى 💪','فَكِّرْ جَيِّدًا 🤔','لَا بَأْسَ، جَرِّبْ ثَانِيَة 😊','تَأَمَّلْ مَرَّةً أُخْرَى 👀'];
+
+function onShapeClick(idx) {
+  if (answered) return;
+  answered = true;
+  totalAns++;
+
+  /* btns are appended in items[] order, so btn[0] is rightmost (الأَوَّل) */
+  const btns      = document.querySelectorAll('.shape-btn');
+  const clickedBtn = btns[idx];
+  const correctBtn = btns[currentQ.correctIndex];
+  const ok         = idx === currentQ.correctIndex;
+
+  if (ok) {
+    score++;
+    clickedBtn.classList.add('s-correct');
+    confetti(40);
+    speak(rand(CORRECT_MSGS));
+  } else {
+    clickedBtn.classList.add('s-wrong');
+    setTimeout(() => correctBtn.classList.add('s-correct'), 350);
+    speak(rand(WRONG_MSGS));
+  }
+
+  document.getElementById('scoreNum').textContent = score;
+  const fb = document.getElementById('feedbackEl');
+  fb.className  = 'feedback ' + (ok ? 'fb-correct' : 'fb-wrong');
+  fb.textContent = ok ? rand(CORRECT_MSGS) : rand(WRONG_MSGS);
+  document.getElementById('nxtBtn').disabled = false;
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function nextQ() {
+  qIdx++;
+  const lv = LEVEL_DEFS[lvIdx];
+  if (qIdx >= lv.qN) showLevelComplete();
+  else renderQ(genQ(lv));
+}
+
+function showLevelComplete() {
+  document.getElementById('qArea').style.display = 'none';
+  const lc = document.getElementById('lcScreen');
+  lc.classList.add('show');
+  const lv    = LEVEL_DEFS[lvIdx];
+  const stars = Math.max(1, Math.min(5, Math.round(score/Math.max(totalAns,1)*5)));
+  document.getElementById('lcTitle').textContent = 'أَحْسَنْتَ! أَتْمَمْتَ ' + lv.name;
+  document.getElementById('lcStars').textContent = '⭐'.repeat(stars);
+  document.getElementById('lcScore').textContent = 'نُقَاطُكَ: ' + score + ' مِنْ ' + totalAns;
+  confetti(80);
+  speak('أحسنت، لقد أتممت المرحلة');
+
+  if (lvIdx < LEVEL_DEFS.length-1) {
+    unlocked = Math.max(unlocked, lvIdx+1);
+    const btn = document.getElementById('lcBtn');
+    btn.textContent = 'المَرْحَلَةُ التَّالِيَة 🚀';
+    btn.onclick = goNext;
+  } else {
+    const btn = document.getElementById('lcBtn');
+    btn.textContent = 'شَاهِدِ النَّتِيجَة 🎊';
+    btn.onclick = showGameover;
+  }
+  buildNav();
+}
+
+function goNext() {
+  lvIdx++;
+  startLevel(lvIdx);
+}
+
+function showGameover() {
+  document.getElementById('lcScreen').classList.remove('show');
+  document.getElementById('goScreen').classList.add('show');
+  document.getElementById('qArea').style.display = 'none';
+  const stars = Math.max(1, Math.min(5, Math.round(score/Math.max(totalAns,1)*5)));
+  document.getElementById('goStars').textContent = '⭐'.repeat(stars);
+  document.getElementById('goScore').textContent = 'مَجْمُوعُ نُقَاطِكَ: ' + score + ' مِنْ ' + totalAns;
+  confetti(110);
+  speak('مبروك لقد أتممت جميع المراحل');
+}
+
+function restartAll() {
+  lvIdx=0; unlocked=0; score=0; totalAns=0;
+  document.getElementById('goScreen').classList.remove('show');
+  document.getElementById('scoreNum').textContent='0';
+  buildNav();
+  startLevel(0);
+}
+
+function startLevel(idx) {
+  lvIdx = idx; qIdx = 0;
+  document.getElementById('lcScreen').classList.remove('show');
+  document.getElementById('goScreen').classList.remove('show');
+  document.getElementById('qArea').style.display = '';
+  document.getElementById('lvlBadge').textContent = LEVEL_DEFS[idx].name;
+  buildNav();
+  renderQ(genQ(LEVEL_DEFS[idx]));
+}
+
+function jumpLevel(idx) {
+  if (idx > unlocked) return;
+  startLevel(idx);
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL NAV
+═══════════════════════════════════════════ */
+const ARABIC_NUMS = ['١','٢','٣','٤','٥','٦'];
+function buildNav() {
+  const nav = document.getElementById('lvlNav');
+  nav.innerHTML = '';
+  LEVEL_DEFS.forEach((lv,i) => {
+    const p = document.createElement('div');
+    p.className = 'lvl-pip';
+    p.title = lv.name;
+    if (i < lvIdx)       { p.classList.add('lp-done');   p.textContent = '✓'; }
+    else if (i===lvIdx)  { p.classList.add('lp-active'); p.textContent = ARABIC_NUMS[i]; }
+    else if (i<=unlocked){ p.classList.add('lp-open');   p.textContent = ARABIC_NUMS[i]; }
+    else                 { p.classList.add('lp-lock');   p.innerHTML = `<span style="font-size:.7rem">🔒</span>`; }
+    if (i <= unlocked) p.addEventListener('click', () => { if(i!==lvIdx) jumpLevel(i); });
+    nav.appendChild(p);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   AUDIO
+═══════════════════════════════════════════ */
+function playInstr() {
+  if (!currentQ) return;
+  const btn = document.getElementById('audBtn');
+  btn.classList.add('ringing');
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(currentQ.instr);
+  u.lang='ar-SA'; u.rate=0.82; u.pitch=1.12;
+  u.onend=u.onerror=()=>btn.classList.remove('ringing');
+  setTimeout(()=>window.speechSynthesis.speak(u),60);
+}
+function speak(text) {
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='ar-SA'; u.rate=0.88; u.pitch=1.25;
+  setTimeout(()=>window.speechSynthesis.speak(u),90);
+}
+
+/* ═══════════════════════════════════════════
+   CONFETTI
+═══════════════════════════════════════════ */
+function confetti(n=38) {
+  const host   = document.getElementById('cfHost');
+  const colors = ['#FF5E78','#FF9F40','#4FD1C5','#4D96FF','#C77DFF','#FFD54F','#6BCB77'];
+  for (let i=0;i<n;i++) {
+    const el=document.createElement('div'); el.className='cf';
+    const sz=7+Math.random()*11;
+    el.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${rand(colors)};border-radius:${Math.random()<.45?'50%':'4px'};animation-duration:${1.3+Math.random()*2.2}s;animation-delay:${Math.random()*.75}s;`;
+    host.appendChild(el);
+    setTimeout(()=>el.remove(),4500);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   ENTRY
+═══════════════════════════════════════════ */
+function startGame() {
+  document.getElementById('introScreen').style.display='none';
+  document.getElementById('gameScreen').style.display='';
+  buildNav();
+  startLevel(0);
+}
+</script>
+</body>
+</html>
